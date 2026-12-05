@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>WRF IMET 8 km</title>
+<style>
+:root{--bg:#0b1220;--card:#121c30;--fg:#e8eefc;--mut:#8ea0c4;--ac:#38bdf8;--bd:#22304d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100vh;display:flex;flex-direction:column}
+header{padding:12px 14px 4px}
+h1{font-size:17px;margin:0}
+#run{color:var(--mut);font-size:12px;margin-top:2px}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:8px 14px;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:0 0 auto;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:999px;padding:9px 14px;font-size:13px}
+#tabs button.on{background:var(--ac);color:#04121f;border-color:var(--ac);font-weight:600}
+#stage{position:relative;margin:4px 8px;background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden;touch-action:pan-y}
+#map{display:block;width:100%;height:auto;min-height:220px;object-fit:contain}
+#msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--mut)}
+#time{text-align:center;font-weight:600;margin:8px 14px 0}
+#fh{text-align:center;color:var(--mut);font-size:12px}
+#ctl{display:flex;align-items:center;gap:8px;padding:10px 14px}
+#ctl button{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:10px;width:46px;height:44px;font-size:20px}
+#ctl button#play{background:var(--ac);color:#04121f;border-color:var(--ac)}
+#sl{flex:1;height:44px;accent-color:var(--ac)}
+footer{margin-top:auto;padding:10px 14px 16px;color:var(--mut);font-size:12px;display:flex;justify-content:space-between;gap:8px}
+footer a{color:var(--ac)}
+</style>
+</head>
+<body>
+<header><h1>WRF IMET · 8 km</h1><div id="run">carregando…</div></header>
+<nav id="tabs"></nav>
+<div id="stage"><img id="map" alt="Mapa WRF"><div id="msg"></div></div>
+<div id="time">—</div><div id="fh"></div>
+<div id="ctl">
+  <button id="first" aria-label="Início">⏮</button>
+  <button id="prev" aria-label="Anterior">‹</button>
+  <button id="play" aria-label="Play">▶</button>
+  <button id="next" aria-label="Próximo">›</button>
+  <input id="sl" type="range" min="0" max="0" value="0">
+</div>
+<footer><span id="note">Deslize a imagem para trocar de hora</span><a id="gif" href="#" target="_blank" rel="noopener">GIF</a></footer>
+<script>
+const $=s=>document.querySelector(s);
+let M=null,base='',prod=null,idx=0,timer=null;
+const pad=n=>String(n).padStart(3,'0');
+const fmt=d=>d.toISOString().slice(8,10)+'/'+d.toISOString().slice(5,7)+' '+d.toISOString().slice(11,16);
+const url=(p,i)=>`${base}/${p}/${pad(i)}.png?v=${encodeURIComponent(M.gerado)}`;
+
+async function init(){
+  try{
+    const cfg=await (await fetch('config.json',{cache:'no-store'})).json();
+    base=cfg.data_base.replace(/\/$/,'');
+    M=await (await fetch(base+'/manifest.json?t='+Date.now(),{cache:'no-store'})).json();
+  }catch(e){ $('#run').textContent='Sem dados ainda — rode o workflow no GitHub.'; return; }
+  $('#run').textContent=`Rodada ${fmt(new Date(M.init))} UTC · ${M.dx_km} km · ${M.frames.length} horas`;
+  const tabs=$('#tabs');
+  M.produtos.forEach(p=>{const b=document.createElement('button');b.textContent=p.nome;b.dataset.id=p.id;b.onclick=()=>pick(p.id);tabs.appendChild(b);});
+  $('#sl').max=M.frames.length-1;
+  pick(M.produtos[0].id);
+}
+function pick(id){
+  prod=id;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  $('#gif').href=`${base}/${id}/anim.gif?v=${encodeURIComponent(M.gerado)}`;
+  for(let i=0;i<M.frames.length;i++){const im=new Image();im.src=url(id,i);}
+  show(idx);
+}
+function show(i){
+  idx=Math.max(0,Math.min(M.frames.length-1,i));
+  const f=M.frames[idx],d=new Date(f.valid),brt=new Date(d.getTime()-3*3600e3);
+  const im=$('#map'),msg=$('#msg');
+  im.onload=()=>msg.style.display='none';
+  im.onerror=()=>{msg.textContent='Imagem indisponível';msg.style.display='flex'};
+  im.src=url(prod,idx);
+  $('#time').textContent=`${fmt(d)} UTC · ${fmt(brt)} BRT`;
+  $('#fh').textContent=`+${String(f.fh).padStart(3,'0')} h`;
+  $('#sl').value=idx;
+}
+function play(){
+  if(timer){clearInterval(timer);timer=null;$('#play').textContent='▶';return;}
+  $('#play').textContent='⏸';
+  timer=setInterval(()=>show(idx>=M.frames.length-1?0:idx+1),600);
+}
+$('#play').onclick=play;
+$('#next').onclick=()=>show(idx+1);
+$('#prev').onclick=()=>show(idx-1);
+$('#first').onclick=()=>show(0);
+$('#sl').oninput=e=>show(+e.target.value);
+let x0=null;
+$('#stage').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+$('#stage').addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)show(idx+(dx<0?1:-1));x0=null});
+init();
+</script>
+</body>
+</html>
