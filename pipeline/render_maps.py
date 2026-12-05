@@ -46,15 +46,13 @@ def sample(colors, n):
 PRECIP = ["#bfe9ff", "#4fc3f7", "#1e88e5", "#2e7d32", "#fdd835", "#fb8c00", "#e53935", "#8e24aa", "#4a148c"]
 REFL_COLORS = ["#04e9e7", "#019ff4", "#0300f4", "#02fd02", "#01c501", "#008e00", "#fdf802",
                "#e5bc00", "#fd9500", "#fd0000", "#d40000", "#bc0000", "#f800fd", "#9854c6"]
-SPC_COLORS = ["#c1e9c1", "#66c57d", "#f6f67b", "#e6a13c", "#e64b4b", "#ff66ff"]
-SPC_LABELS = ["TSTM", "MRGL", "SLGT", "ENH", "MDT", "HIGH"]
 
 def lv(lst):
     return dict(levels=lst, colors=sample(PRECIP, len(lst) - 1))
 
 PRODUCTS = [
-    dict(id="spc", nome="SPC", un="Risco convectivo (estilo SPC, experimental)", fn=P.spc,
-         levels=[0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5], colors=SPC_COLORS, ticklabels=SPC_LABELS, mask_below=0.5),
+    dict(id="spc", nome="SPC · Tornado significativo", un="STP (Significant Tornado Parameter, SPC) — ≥1 favorável a tornado EF2+", fn=P.stp,
+         levels=[0.5, 1, 2, 3, 4, 6, 8, 12], colors=sample(["#c1e9c1", "#f6f67b", "#e6a13c", "#e64b4b", "#b3122f", "#ff66ff", "#7a1fa2"], 7), mask_below=0.5),
     dict(id="refl", nome="Refletividade simulada", un="dBZ", fn=P.refl,
          levels=list(range(5, 80, 5)), colors=REFL_COLORS),
     dict(id="umid", nome="Umidade", un="Umidade relativa a 2 m (%)", fn=P.umidade,

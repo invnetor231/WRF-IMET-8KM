@@ -36,7 +36,7 @@ for nm, arr, dims in [
     var(nm, dims, np.repeat(np.asarray(arr)[None], NT, 0).astype("f4"))
 qv = 0.017 * np.exp(-zc / 2200)
 var("QVAPOR", ("Time", "bottom_top", "south_north", "west_east"), np.repeat((tile(qv) * (0.8 + 0.4 * blob(0)))[None], NT, 0).astype("f4"))
-uz = 4 + 20 * np.clip(zc / 6000, 0, 1.3); vz = 2 + 8 * np.clip(zc / 6000, 0, 1.3)
+uz = 4 + 20 * np.clip(zc / 6000, 0, 1.3); vz = 2 + 8 * np.clip(zc / 6000, 0, 1.3) - 14 * np.sin(np.pi * np.clip(zc / 1500, 0, 1))
 var("U", ("Time", "bottom_top", "south_north", "west_east_stag"), np.repeat(np.broadcast_to(uz[:, None, None], (NZ, NY, NX + 1))[None], NT, 0).astype("f4"))
 var("V", ("Time", "bottom_top", "south_north_stag", "west_east"), np.repeat(np.broadcast_to(vz[:, None, None], (NZ, NY + 1, NX))[None], NT, 0).astype("f4"))
 var("U10", ("Time", "south_north", "west_east"), np.full((NT, NY, NX), 4.0, "f4")); var("V10", ("Time", "south_north", "west_east"), np.full((NT, NY, NX), 2.0, "f4"))
