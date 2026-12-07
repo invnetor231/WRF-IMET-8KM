@@ -1,9 +1,0 @@
-services:
-  - type: web
-    name: wrf-imet-8km
-    runtime: static
-    staticPublishPath: ./web
-    headers:
-      - path: /config.json
-        name: Cache-Control
-        value: no-store
