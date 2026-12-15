@@ -1,59 +1,32 @@
-# WRF IMET 8 km — site no Render + modelo no GitHub Actions
+# WRF-IMET-8KM
 
-Tudo pode ser feito pelo celular (app do GitHub + painel do Render).
+WRF-ARW a **8 km**, **50 h** de previsão, condições de contorno **GFS 0,25°** (3 em 3 h, via AWS Open Data).
 
-## Como funciona
+## Domínio (padrão)
+Lambert, centro −20°, −48° (Sudeste/Centro-Sul do Brasil), 250 × 220 pontos (2000 × 1760 km), 45 níveis, `time_step = 48 s`.
+Para mudar o domínio, edite `e_we`, `e_sn`, `ref_lat`, `ref_lon`, `stand_lon`, `truelat1/2` em `config/namelist.wps` **e** `e_we`/`e_sn` em `config/namelist.input.template`.
 
+## Física
+Thompson (8) · RRTMG LW/SW (4/4) · YSU (1) + MM5 sfclay (1) · Noah LSM (2) · Kain-Fritsch (1).
+
+## Requisitos
+WRF ≥ 4.x e WPS compilados, dados `WPS_GEOG`, MPI, `curl`. Espaço: ~10 GB só de GFS por rodada.
+
+## Uso
+```bash
+cp config/run.conf config/run.local.conf   # ajuste WRF_DIR, WPS_DIR, GEOG_DIR, NP, START_DATE
+bash scripts/run_all.sh                    # download -> WPS -> real -> wrf
+# ou etapa por etapa: 00_download_gfs.sh, 01_run_wps.sh, 02_run_wrf.sh
 ```
-GitHub Actions (2x/dia)          GitHub (branch "maps")           Render (Static Site)
-GFS → WPS → WRF 8 km → PNG/GIF → manifest.json + imagens  ─────→  web/index.html (visualizador)
-```
+`START_DATE="auto"` usa o ciclo GFS mais recente; ou fixe, p. ex. `START_DATE="2026121500"`.
+50 h = `run_days=2`, `run_hours=2`; saída horária em `run/<ciclo>/wrf/wrfout_d01_*`.
+Como 50 h não é múltiplo de 3, o script baixa GFS até f051.
 
-**Por que o WRF não roda no Render:** o WRF precisa de várias CPUs e dezenas de minutos/horas por rodada; as instâncias do Render (e o build) não aguentam. O Render só hospeda o visualizador; o cálculo roda no GitHub Actions (repositório público = grátis, 4 CPUs, limite de 6 h por execução).
+## Manifesto para navegador (RAW)
+1. Suba o conteúdo para o repositório e rode `python3 scripts/make_manifest.py` (regenere a cada commit).
+2. Manifesto RAW:
+   `https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/manifest.json`
+3. Cada item tem `raw_url`, `size` e `sha256`; o RAW aceita CORS, então qualquer página pode usar `fetch()`.
+4. `index.html` lista e copia as URLs. O RAW serve HTML como texto puro, então abra o `index.html` localmente ou via GitHub Pages.
 
-## Produtos (id → o que é)
-
-| Produto | Definição usada |
-|---|---|
-| SPC (tornado significativo) | **STP** (Significant Tornado Parameter, SPC, camada fixa): CAPE/1500 × (2000−LCL)/1000 × SRH 0–1 km/150 × shear 0–6 km/20 × (200+CIN)/150. É um **índice** (≥1 = ambiente favorável a tornado EF2+), não uma probabilidade em %. No hemisfério sul o cálculo usa o movimento "left-mover" e inverte o sinal da helicidade, para valores positivos = rotação ciclônica. |
-| Refletividade simulada | `REFL_10CM` (Thompson), máximo na coluna, dBZ |
-| Umidade | UR a 2 m (%), a partir de T2, Q2 e PSFC |
-| Precipitação | chuva na última hora (mm) |
-| Precipitação 3H / 24H | acumulado das últimas 3 h / 24 h (antes disso, desde o início da rodada) |
-| Wind shear (10 m) | \|V(6 km) − V(10 m)\| em m/s |
-| Wind shear (1.000 ft) | \|V(6 km) − V(1.000 ft ≈ 305 m AGL)\| em m/s |
-
-CAPE, CIN e LCL vêm de uma parcela de superfície com cálculo simplificado, e o STP foi calibrado para os EUA; use como guia, não como previsão de tornado. Camadas e unidades do shear ficam em `pipeline/products.py` (constantes no topo).
-
-## Passo a passo (celular)
-
-1. **Descompacte o ZIP** no app Arquivos.
-2. No GitHub (`invnetor231/WRF-IMET-8KM`) → **Add file → Upload files** e envie as pastas `web`, `pipeline`, `wrf` e os arquivos `render.yaml`, `README.md`.
-3. Pastas que começam com ponto costumam ficar ocultas no celular. Por isso crie o workflow à mão: **Add file → Create new file**, nome `.github/workflows/wrf.yml`, cole o conteúdo de `workflow-wrf.yml` e faça o commit.
-4. **Settings → Actions → General → Workflow permissions → Read and write permissions** → Save.
-5. **Actions → "WRF 8km" → Run workflow** (deixe 24 h no teste).
-   - A 1ª execução compila o WRF (≈1 h) e baixa o WPS_GEOG; as seguintes usam cache.
-   - Se falhar, abra o job → baixe o artefato **logs** (ou leia o fim do log do passo "Rodar WRF").
-6. Quando terminar, existirá a branch **`maps`** com as imagens.
-7. **Render → New → Static Site** → escolha o repositório, Branch `main`, **Publish Directory = `web`**, Build Command vazio → Create. (Ou **New → Blueprint** usando o `render.yaml`.)
-8. Abra a URL do Render: o visualizador mostra os produtos, slider de horas, play e botão GIF.
-
-### Usar no seu site (cloudgod-gif-foto)
-- Em `web/config.json`, `data_base` aponta para `https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/maps`. Se mudar o repositório, mude aqui.
-- Para embutir no site atual: `<iframe src="URL-DO-STATIC-SITE" style="width:100%;height:100vh;border:0"></iframe>`
-- Ou use as imagens direto: `…/maps/refl/012.png`, `…/maps/refl/anim.gif`, `…/maps/manifest.json`.
-
-## Ajustes (edite pelo celular)
-
-- **Domínio, resolução, horas:** `wrf/domain.env` (padrão: 8 km, 250×250 pontos centrados em −22°, −50°, 24 h).
-- **Horários:** `cron` no workflow (06:30 e 18:30 UTC pegam o GFS 00Z e 12Z).
-- **Teste dos mapas sem WRF:** `python3 pipeline/make_test_wrfout.py t.nc && python3 pipeline/render_maps.py --wrfout t.nc --out out --gif`
-
-## Pontos de atenção (leia)
-
-- **O que foi testado:** o visualizador e a geração dos 8 mapas/GIFs/manifest (com dados sintéticos). **Não foi possível compilar nem rodar o WRF aqui**; Dockerfile, `run_wrf.sh` e o workflow seguem o procedimento padrão do WRF/WPS, mas a primeira execução pode pedir um ajuste (os logs dizem onde).
-- **WPS_GEOG:** o padrão usa o pacote *low res*, com `geog_data_res='lowres'`. Se o `geogrid` reclamar, troque `GEOG_RES` em `wrf/domain.env` (por exemplo `default`) ou use outro pacote de dados estáticos.
-- **Tempo de execução:** se a rodada passar de 6 h, reduza `E_WE/E_SN` ou `FORECAST_HOURS`. O log `wrf.log` mostra o tempo por passo.
-- **Limite do cache do Actions:** 10 GB por repositório (imagem + WPS_GEOG cabem, mas com pouca folga).
-- O GFS vem do bucket público da NOAA na AWS (`noaa-gfs-bdp-pds`).
-- Rodar o WRF de verdade e com mais folga (domínio maior, mais horas) pede uma máquina própria ou VPS; os mesmos scripts funcionam lá (`docker build -t wrf-imet wrf` e `docker run` como no workflow).
+> Se o `num_metgrid_levels` do seu `met_em` não for 34, confira com `ncdump -h met_em.d01.* | grep num_metgrid_levels` e ajuste o template.

@@ -1,0 +1,87 @@
+{
+  "name": "WRF-IMET-8KM",
+  "version": "1.0.0",
+  "repo": "invnetor231/WRF-IMET-8KM",
+  "branch": "main",
+  "raw_base": "https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/",
+  "manifest_url": "https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/manifest.json",
+  "model": "WRF-ARW",
+  "resolution_km": 8,
+  "forecast_hours": 50,
+  "boundary_source": "GFS 0.25 deg (3-hourly)",
+  "generated_utc": "2026-12-15T12:14:01Z",
+  "files": [
+    {
+      "path": ".gitignore",
+      "raw_url": "https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/.gitignore",
+      "size": 30,
+      "sha256": "4a4d78444aaf84095cfb215d201f05d2079017722b2c4815d3e54e852b347447"
+    },
+    {
+      "path": "README.md",
+      "raw_url": "https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/README.md",
+      "size": 1822,
+      "sha256": "1b6bd6d7cd67ab71c22322a51b2b1d365865003c0fd8bfe74751c4bada9db42e"
+    },
+    {
+      "path": "index.html",
+      "raw_url": "https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/index.html",
+      "size": 2638,
+      "sha256": "ab8bd5dd93aded9b3ccf0720a19ae604f570dd46f59a2c5bf815e1743cb58f94"
+    },
+    {
+      "path": "config/namelist.input.template",
+      "raw_url": "https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/config/namelist.input.template",
+      "size": 1696,
+      "sha256": "554978ca38bbf0a3cdc2adaf422218c79166a713ce6968aedb01e77ea2278d48"
+    },
+    {
+      "path": "config/namelist.wps",
+      "raw_url": "https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/config/namelist.wps",
+      "size": 620,
+      "sha256": "0d4d4f8ca5884dc412ca09f4aa2ae0021bfa684736ef676d494ff74cbf44d749"
+    },
+    {
+      "path": "config/run.conf",
+      "raw_url": "https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/config/run.conf",
+      "size": 626,
+      "sha256": "b89e3a7dbecf6ba225783538cb28895a80dfd1a08057ad744ffd189066b43716"
+    },
+    {
+      "path": "scripts/00_download_gfs.sh",
+      "raw_url": "https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/scripts/00_download_gfs.sh",
+      "size": 648,
+      "sha256": "fc41cd64e454879f958cf0db6b2c677fa6b0f12359e233ff37627c38d66d8ba5"
+    },
+    {
+      "path": "scripts/01_run_wps.sh",
+      "raw_url": "https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/scripts/01_run_wps.sh",
+      "size": 852,
+      "sha256": "361dc1662a4f1f015e990ccf15c0a94adf0b68bf11819cc2084db4874fe818fc"
+    },
+    {
+      "path": "scripts/02_run_wrf.sh",
+      "raw_url": "https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/scripts/02_run_wrf.sh",
+      "size": 733,
+      "sha256": "b707b12877c3033049e799be408cb8791712061f46436d4be52bcc0ffab8ac32"
+    },
+    {
+      "path": "scripts/lib.sh",
+      "raw_url": "https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/scripts/lib.sh",
+      "size": 1538,
+      "sha256": "706e47b86e1e832ff653b6704af090b102af2347baf8cb2b435ee85bc6194b52"
+    },
+    {
+      "path": "scripts/make_manifest.py",
+      "raw_url": "https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/scripts/make_manifest.py",
+      "size": 1639,
+      "sha256": "18775e3c438a543e60d25aad3bf706b0f7897be7823ee4c230f099d70a581511"
+    },
+    {
+      "path": "scripts/run_all.sh",
+      "raw_url": "https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/scripts/run_all.sh",
+      "size": 108,
+      "sha256": "d4ccadda6641af7d0f3909b995125bb6c6d9e1785650a186e0f0ace81406050c"
+    }
+  ]
+}

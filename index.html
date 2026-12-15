@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WRF-IMET-8KM · Manifesto</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1b1f23;--mut:#666;--bd:#d0d7de;--ac:#0969da}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#8b949e;--bd:#30363d;--ac:#58a6ff}}
+body{margin:0;padding:16px;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+h1{font-size:1.2rem;margin:0 0 4px}.m{color:var(--mut);margin:0 0 12px}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+a{color:var(--ac)}button{font:inherit;padding:2px 8px;cursor:pointer}
+input{font:inherit;width:100%;max-width:640px;padding:6px;margin-bottom:12px;box-sizing:border-box}
+</style>
+</head>
+<body>
+<h1>WRF-IMET-8KM</h1>
+<p class="m" id="info">Carregando manifesto…</p>
+<input id="url" value="https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/manifest.json" aria-label="URL RAW do manifesto">
+<button id="go">Carregar</button>
+<div class="w"><table id="t"><thead><tr><th>Arquivo</th><th>Tamanho</th><th>SHA-256</th><th></th></tr></thead><tbody></tbody></table></div>
+<script>
+async function load(){
+  const info=document.getElementById('info'), tb=document.querySelector('#t tbody');
+  tb.innerHTML='';
+  try{
+    const r=await fetch(document.getElementById('url').value,{cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const m=await r.json();
+    info.textContent=`${m.model} ${m.resolution_km} km · ${m.forecast_hours} h · ${m.boundary_source} · ${m.files.length} arquivos · gerado ${m.generated_utc}`;
+    for(const f of m.files){
+      const tr=document.createElement('tr');
+      const a=Object.assign(document.createElement('a'),{href:f.raw_url,textContent:f.path,target:'_blank',rel:'noopener'});
+      const td1=document.createElement('td'); td1.appendChild(a);
+      const td2=document.createElement('td'); td2.textContent=(f.size/1024).toFixed(1)+' KB';
+      const td3=document.createElement('td'); td3.textContent=f.sha256.slice(0,12)+'…'; td3.title=f.sha256;
+      const td4=document.createElement('td'); const b=document.createElement('button'); b.textContent='Copiar URL';
+      b.onclick=()=>navigator.clipboard.writeText(f.raw_url); td4.appendChild(b);
+      tr.append(td1,td2,td3,td4); tb.appendChild(tr);
+    }
+  }catch(e){ info.textContent='Erro ao carregar o manifesto: '+e.message; }
+}
+document.getElementById('go').onclick=load; load();
+</script>
+</body>
+</html>
