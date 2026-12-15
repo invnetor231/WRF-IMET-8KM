@@ -12,17 +12,17 @@
  parent_grid_ratio = 1,
  i_parent_start    = 1,
  j_parent_start    = 1,
- e_we              = 210,
- e_sn              = 180,
+ e_we              = 250,
+ e_sn              = 220,
  geog_data_res     = 'default',
  dx = 8000,
  dy = 8000,
  map_proj  = 'lambert',
- ref_lat   = -28.5,
- ref_lon   = -51.5,
- truelat1  = -24.0,
- truelat2  = -33.0,
- stand_lon = -51.5,
+ ref_lat   = -20.0,
+ ref_lon   = -48.0,
+ truelat1  = -15.0,
+ truelat2  = -25.0,
+ stand_lon = -48.0,
  geog_data_path = '@GEOG_DIR@',
 /
 
@@ -32,6 +32,6 @@
 /
 
 &metgrid
- fg_name = '@FG_NAME@',
+ fg_name = 'GFS',
  io_form_metgrid = 2,
 /
