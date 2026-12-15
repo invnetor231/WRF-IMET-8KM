@@ -3,19 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WRF-IMET-8KM · Mapas</title>
+<title>WRF-IMET-8KM · Manifesto</title>
 <style>
 :root{color-scheme:light dark;--bg:#fff;--fg:#1b1f23;--mut:#666;--bd:#d0d7de;--ac:#0969da}
 @media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#8b949e;--bd:#30363d;--ac:#58a6ff}}
-body{margin:0;padding:16px;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:900px;margin-inline:auto}
+body{margin:0;padding:16px;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
 h1{font-size:1.2rem;margin:0 0 4px}.m{color:var(--mut);margin:0 0 12px}
-select,input,button{font:inherit;padding:6px;box-sizing:border-box;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:6px}
-#url{width:100%;margin-bottom:8px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
-#hr{flex:1;min-width:160px}
-#img{width:100%;height:auto;border:1px solid var(--bd);display:block}
-details{margin-top:16px}.w{overflow-x:auto}table{border-collapse:collapse;width:100%}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}a{color:var(--ac)}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+a{color:var(--ac)}button{font:inherit;padding:2px 8px;cursor:pointer}
+input{font:inherit;width:100%;max-width:640px;padding:6px;margin-bottom:12px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -23,51 +20,29 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);white-sp
 <p class="m" id="info">Carregando manifesto…</p>
 <input id="url" value="https://raw.githubusercontent.com/invnetor231/WRF-IMET-8KM/main/manifest.json" aria-label="URL RAW do manifesto">
 <button id="go">Carregar</button>
-<div class="row"><select id="prod" aria-label="Produto"></select>
-  <button id="prev" aria-label="Hora anterior">◀</button>
-  <input id="hr" type="range" min="0" max="0" value="0" aria-label="Hora de previsão">
-  <button id="next" aria-label="Próxima hora">▶</button><span id="lbl"></span></div>
-<img id="img" alt="Mapa selecionado" hidden>
-<details><summary>Arquivos do manifesto</summary>
-<div class="w"><table id="t"><thead><tr><th>Arquivo</th><th>Tamanho</th><th>SHA-256</th><th></th></tr></thead><tbody></tbody></table></div></details>
+<div class="w"><table id="t"><thead><tr><th>Arquivo</th><th>Tamanho</th><th>SHA-256</th><th></th></tr></thead><tbody></tbody></table></div>
 <script>
-const NAMES={precip_acum:'Precipitação acumulada',sbcape:'SBCAPE',mlcape:'MLCAPE',mucape:'MUCAPE',sbcin:'CINH SB',mlcin:'CINH ML',mucin:'CINH MU',
- sblcl:'NCL (SB)',srh01:'SRH 0–1 km',srh03:'SRH 0–3 km',bwd01:'Shear 0–1 km',bwd06:'Shear 0–6 km',scp:'SCP',stp:'STP',
- refl_comp:'Refletividade composta',refl_1km:'Refletividade 1 km',lapse75:'Gradiente 700–500 hPa',pwat:'Água precipitável',uh:'Helicidade de updraft 2–5 km',
- refl_comp_max:'Refletividade composta — máx. período',mucape_max:'MUCAPE — máx. período',scp_max:'SCP — máx. período',stp_max:'STP — máx. período',uh_max:'UH — máx. período'};
-let P={};
-const $=id=>document.getElementById(id);
-function show(){
-  const p=$('prod').value,L=P[p]||[],i=+$('hr').value,e=L[i]; if(!e){$('img').hidden=true;return}
-  $('img').src=e.url;$('img').hidden=false;$('lbl').textContent='+'+e.h+' h';
-}
 async function load(){
-  const info=$('info'),tb=document.querySelector('#t tbody'); tb.innerHTML=''; P={};
+  const info=document.getElementById('info'), tb=document.querySelector('#t tbody');
+  tb.innerHTML='';
   try{
-    const r=await fetch($('url').value,{cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status);
+    const r=await fetch(document.getElementById('url').value,{cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
     const m=await r.json();
     info.textContent=`${m.model} ${m.resolution_km} km · ${m.forecast_hours} h · ${m.boundary_source} · ${m.files.length} arquivos · gerado ${m.generated_utc}`;
-    const re=/^maps\/latest\/(.+?)_f?(\d{3})h?\.png$/;
     for(const f of m.files){
-      const k=re.exec(f.path); if(k){(P[k[1]]=P[k[1]]||[]).push({h:+k[2],url:f.raw_url})}
       const tr=document.createElement('tr');
       const a=Object.assign(document.createElement('a'),{href:f.raw_url,textContent:f.path,target:'_blank',rel:'noopener'});
-      const c1=document.createElement('td');c1.appendChild(a);
-      const c2=document.createElement('td');c2.textContent=(f.size/1024).toFixed(1)+' KB';
-      const c3=document.createElement('td');c3.textContent=f.sha256.slice(0,12)+'…';c3.title=f.sha256;
-      const c4=document.createElement('td');const b=document.createElement('button');b.textContent='Copiar URL';b.onclick=()=>navigator.clipboard.writeText(f.raw_url);c4.appendChild(b);
-      tr.append(c1,c2,c3,c4);tb.appendChild(tr);
+      const td1=document.createElement('td'); td1.appendChild(a);
+      const td2=document.createElement('td'); td2.textContent=(f.size/1024).toFixed(1)+' KB';
+      const td3=document.createElement('td'); td3.textContent=f.sha256.slice(0,12)+'…'; td3.title=f.sha256;
+      const td4=document.createElement('td'); const b=document.createElement('button'); b.textContent='Copiar URL';
+      b.onclick=()=>navigator.clipboard.writeText(f.raw_url); td4.appendChild(b);
+      tr.append(td1,td2,td3,td4); tb.appendChild(tr);
     }
-    const sel=$('prod');sel.innerHTML='';
-    for(const k of Object.keys(P)){P[k].sort((a,b)=>a.h-b.h);sel.add(new Option(NAMES[k]||k,k))}
-    onProd();
-  }catch(e){info.textContent='Erro ao carregar o manifesto: '+e.message}
+  }catch(e){ info.textContent='Erro ao carregar o manifesto: '+e.message; }
 }
-function onProd(){const L=P[$('prod').value]||[];$('hr').max=Math.max(L.length-1,0);$('hr').value=L.length-1>=0?Math.min(2,L.length-1):0;show()}
-$('go').onclick=load;$('prod').onchange=onProd;$('hr').oninput=show;
-$('prev').onclick=()=>{$('hr').value=Math.max(0,+$('hr').value-1);show()};
-$('next').onclick=()=>{$('hr').value=Math.min(+$('hr').max,+$('hr').value+1);show()};
-load();
+document.getElementById('go').onclick=load; load();
 </script>
 </body>
 </html>
